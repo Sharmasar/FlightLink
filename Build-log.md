@@ -64,6 +64,16 @@ The fixed GPIO1 SDA / GPIO2 SCL test captured two cycles at address 0x68. At 100
 
 The revised test uses the motion driver's repeated-start read at 100 kHz. Require three consecutive batches of 20 identical supported IDs with no failures before testing motion. Hardware retest pending.
 
+## 2026-12-27 | 100 kHz fixed-address baseline
+
+Arduino CLI monitor in VS Code, COM3 at 115200 baud. The 45 batches of 20 WHO_AM_I reads at address 0x68 yielded 619 IDs of 0x70 and 281 transaction failures. No other IDs were returned. Only batches 15 and 19 were perfect. The longest streak was one batch, below the three-batch target.
+
+Successful reads per batch in capture order (out of 20 each)
+
+    14 12 12 13 14 14 11 12 8 13 15 13 15 18 20 17 19 19 20 15 10 14 16 11 13 14 12 12 9 14 13 12 15 13 14 16 12 14 12 12 15 12 12 15 13
+
+The next test keeps the firmware unchanged and holds AD0 low to check address selection.
+
 ## One entry per session
 
 Copy this block before each session.
