@@ -1,0 +1,6 @@
+pose,axis,target_deg,run1_deg,run2_deg,run3_deg,mean_abs_error_deg,notes
+Level,roll,0,,,,,
+Right edge down,roll,30,,,,,
+Left edge down,roll,-30,,,,,
+Nose up,pitch,30,,,,,
+Nose down,pitch,-30,,,,,
