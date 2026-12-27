@@ -58,6 +58,12 @@ Measured at the USB-powered breakout relative to module GND using an AstroAI DM6
 
 Both idle lines measured near 3.3 V. The next test reads WHO_AM_I three times to confirm communication.
 
+## 2026-12-27 | Intermittent identity reads
+
+The fixed GPIO1 SDA / GPIO2 SCL test captured two cycles at address 0x68. At 100 kHz, 10 of 40 transactions returned a byte. At 25 kHz, 9 of 40 returned a byte. All eight summaries showed 0x70 as the last ID. No reads succeeded at address 0x69. The breakout is marked MPU-6050, but the observed ID is consistent with an MPU-6500. Exact chip identity remains unconfirmed.
+
+The revised test uses the motion driver's repeated-start read at 100 kHz. Require three consecutive batches of 20 identical supported IDs with no failures before testing motion. Hardware retest pending.
+
 ## One entry per session
 
 Copy this block before each session.

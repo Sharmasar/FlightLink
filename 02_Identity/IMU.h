@@ -17,16 +17,29 @@ static bool readBlock(uint8_t addr, uint8_t reg, uint8_t* dst, size_t n) {
   return true;
 }
 
+static bool knownID(uint8_t id) {
+  return id == 0x68 || id == 0x70;  // MPU6050 or MPU6500-compatible
+}
+
 static bool identifyIMU() {
   addressIMU = 0;
   for (uint8_t addr = 0x68; addr <= 0x69; ++addr) {
     uint8_t id = 0;
     if (!readBlock(addr, 0x75, &id, 1)) continue;
     Serial.printf("I2C 0x%02X  WHO_AM_I 0x%02X\n", (unsigned)addr, (unsigned)id);
-    if (id == 0x68) { addressIMU = addr; return true; }
-    Serial.println("Unexpected identity. Check the exact sensor model.");
+    if (!knownID(id)) continue;
+    for (int i = 0; i < 4; ++i) {
+      delay(15);
+      uint8_t check = 0;
+      if (!readBlock(addr, 0x75, &check, 1) || check != id) {
+        Serial.println("Unstable IMU link. Repeat 02_Identity.");
+        return false;
+      }
+    }
+    addressIMU = addr;
+    return true;
   }
-  Serial.println("No verified MPU6050. Power off and check pins and voltage.");
+  Serial.println("No supported IMU detected. Repeat 02_Identity.");
   return false;
 }
 
