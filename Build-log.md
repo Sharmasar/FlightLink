@@ -6,7 +6,7 @@
 - MPU-6050 on an HW-123E breakout with an eight-pin soldered header
 - Arduino IDE 2.3.11, Espressif esp32 core 4.0.0, ESP32S3 Dev Module
 - CH343 USB-to-UART, COM3, 115200 baud
-- Planned I2C wiring for 02_Identity and 03_Motion uses SDA on GPIO1 and SCL on GPIO2.
+- I2C wiring uses SDA on GPIO1, SCL on GPIO2 and AD0 tied to GND (B56 to B51).
 - Power bank and observed runtime
 
 ## Evidence checklist
@@ -14,7 +14,7 @@
 - [x] 01 | Verify the 1000 ms serial heartbeat on hardware
 - [ ] 01 | Repeat at 500 ms and compare timestamps
 - [x] 02 | Check module supply and idle signal voltages before connecting GPIOs
-- [ ] 02 | Three matching identity reads
+- [x] 02 | Three consecutive batches of 20 matching identity reads
 - [ ] 03 | Level reading, right bank and nose-up readings
 - [ ] 04 | Live page, saved CSV and ten minutes on the power bank
 - [ ] Five positions and three trials per position in Angle-tests.csv
@@ -62,7 +62,7 @@ Both idle lines measured near 3.3 V. The next test reads WHO_AM_I three times to
 
 The fixed GPIO1 SDA / GPIO2 SCL test captured two cycles at address 0x68. At 100 kHz, 10 of 40 transactions returned a byte. At 25 kHz, 9 of 40 returned a byte. All eight summaries showed 0x70 as the last ID. No reads succeeded at address 0x69. The breakout is marked MPU-6050, but the observed ID is consistent with an MPU-6500. Exact chip identity remains unconfirmed.
 
-The revised test uses the motion driver's repeated-start read at 100 kHz. Require three consecutive batches of 20 identical supported IDs with no failures before testing motion. Hardware retest pending.
+The revised test uses the motion driver's repeated-start read at 100 kHz. Require three consecutive batches of 20 identical supported IDs with no failures before testing motion.
 
 ## 2026-12-27 | 100 kHz fixed-address baseline
 
@@ -73,6 +73,12 @@ Successful reads per batch in capture order (out of 20 each)
     14 12 12 13 14 14 11 12 8 13 15 13 15 18 20 17 19 19 20 15 10 14 16 11 13 14 12 12 9 14 13 12 15 13 14 16 12 14 12 12 15 12 12 15 13
 
 The next test keeps the firmware unchanged and holds AD0 low to check address selection.
+
+## 2026-12-27 | Identity test passed with AD0 grounded
+
+With the B51 to B56 jumper installed, the unchanged 100 kHz test at address 0x68 returned ID 0x70 on all 400 attempts in the first 20 complete batches shown. Each displayed 3/3 PASS. The earlier baseline was 619/900. The final truncated line was excluded. Keep the jumper installed. The result supports the wiring change, but a power cycle or reseated contact could also have contributed.
+
+Next check the 14-byte motion reads with 03_Motion. Identity reads alone do not validate the accelerometer or gyroscope.
 
 ## One entry per session
 
