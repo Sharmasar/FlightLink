@@ -3,17 +3,18 @@
 ## My setup
 
 - Freenove ESP32-S3 WROOM camera board with GPIO extension
-- Motion sensor markings and header condition
+- MPU-6050 on an HW-123E breakout with an eight-pin soldered header
 - Arduino IDE 2.3.11, Espressif esp32 core 4.0.0, ESP32S3 Dev Module
 - CH343 USB-to-UART, COM3, 115200 baud
-- Signal pins and measured idle SDA / SCL voltages
+- Planned I2C wiring for 02_Identity and 03_Motion uses SDA on GPIO1 and SCL on GPIO2.
 - Power bank and observed runtime
 
 ## Evidence checklist
 
 - [x] 01 | Verify the 1000 ms serial heartbeat on hardware
 - [ ] 01 | Repeat at 500 ms and compare timestamps
-- [ ] 02 | Three matching identity reads and a wiring photo
+- [x] 02 | Check module supply and idle signal voltages before connecting GPIOs
+- [ ] 02 | Three matching identity reads
 - [ ] 03 | Level reading, right bank and nose-up readings
 - [ ] 04 | Live page, saved CSV and ten minutes on the power bank
 - [ ] Five positions and three trials per position in Angle-tests.csv
@@ -44,6 +45,18 @@
 | 25 | 24015 |
 
 Transcribed from the Serial Monitor screenshot. All 12 differences were 1000 ms on the board clock. This test does not measure USB latency or clock accuracy against an external reference.
+
+## 2026-12-27 | MPU-6050 voltage check
+
+Measured at the USB-powered breakout relative to module GND using an AstroAI DM6000AR in DC voltage mode, before connecting the signal wires to the ESP32.
+
+| Pin | Reading |
+| --- | ---: |
+| VCC | 5.097 V |
+| SCL | 3.320 V |
+| SDA | 3.320 V |
+
+Both idle lines measured near 3.3 V. The next test reads WHO_AM_I three times to confirm communication.
 
 ## One entry per session
 
