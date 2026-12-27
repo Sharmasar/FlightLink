@@ -2,7 +2,7 @@
 
 Can a handheld ESP32-S3 and MPU6050 reproduce the bank and pitch of a model aircraft on a laptop over Wi-Fi? This project will measure tilt error, update rate and how the display behaves when the link drops.
 
-**Current status** · Starter code and a simulated display are available. Compilation, hardware tests and measurements are pending. The first bench test is a serial heartbeat over USB.
+**Current status** · [USB heartbeat verified](Build-log.md) on the ESP32-S3. All 12 observed intervals were 1000 ms on the board clock. Sensor and wireless testing are pending.
 
 ## See the idea
 
