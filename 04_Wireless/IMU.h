@@ -32,14 +32,14 @@ static bool identifyIMU() {
       delay(15);
       uint8_t check = 0;
       if (!readBlock(addr, 0x75, &check, 1) || check != id) {
-        Serial.println("Unstable IMU link. Repeat 02_Identity.");
+        Serial.println("Unstable IMU identity.");
         return false;
       }
     }
     addressIMU = addr;
     return true;
   }
-  Serial.println("No supported IMU detected. Repeat 02_Identity.");
+  Serial.println("No supported IMU detected.");
   return false;
 }
 
@@ -50,12 +50,25 @@ static bool setReg(uint8_t reg, uint8_t value) {
   return Wire.endTransmission() == 0;
 }
 
-static bool startIMU() {
-  if (!Wire.begin(IMU_DATA, IMU_CLOCK, 100000U) || !identifyIMU()) return false;
+static bool configureIMU() {
+  if (!identifyIMU()) return false;
   if (!setReg(0x6B, 0x01)) return false; // wake, X gyro PLL
   delay(120);
   return setReg(0x6C, 0) && setReg(0x1A, 3) && setReg(0x19, 9)
       && setReg(0x1B, 0) && setReg(0x1C, 0);  // 100 Hz, +/-250 dps, +/-2 g
+}
+
+static bool startIMU() {
+  if (!Wire.begin(IMU_DATA, IMU_CLOCK, 100000U)) {
+    Serial.println("I2C initialization failed.");
+    return false;
+  }
+  for (unsigned attempt = 1; attempt <= 5; ++attempt) {
+    Serial.printf("IMU startup %u/5 (SDA=1 SCL=2)\n", attempt);
+    if (configureIMU()) return true;
+    if (attempt < 5) delay(500);
+  }
+  return false;
 }
 
 struct Reading { float ax, ay, az, gx, gy, gz; };

@@ -16,18 +16,35 @@ uint32_t lastTry=0, lastGood=0, sampleN=0;
 bool validSample=false;
 
 void calibrate() {
-  Serial.println("Keep sensor flat and still. Calibrating for about 2 seconds.");
-  float sx=0,sy=0;
-  for (unsigned i=0; i<200; ++i) {
+  Serial.println("Keep sensor flat and still, chip up. Waiting for 200 consecutive valid samples.");
+  delay(1500);
+  unsigned count = 0;
+  float sx=0, sy=0;
+  for (unsigned i=0; i<1500; ++i) {
     Reading a;
-    if (!readIMU(a)) haltBoard("Read error during startup. Return to 03.");
-    if (a.az<0.85f || a.az>1.15f || fabsf(a.ax)>0.20f || fabsf(a.ay)>0.20f ||
-        fabsf(a.gx)>12 || fabsf(a.gy)>12 || fabsf(a.gz)>12)
-      haltBoard("Start flat, chip up, no motion. Press RESET to retry.");
-    sx+=a.gx; sy+=a.gy;
+    if (!readIMU(a)) {
+      Serial.printf("I2C read error after %u samples. Restarting IMU calibration.\n", count);
+      if (!configureIMU()) haltBoard("IMU link lost. Repeat 02_Identity.");
+    } else if (a.az<0.85f || a.az>1.15f || fabsf(a.ax)>0.20f || fabsf(a.ay)>0.20f ||
+               fabsf(a.gx)>12 || fabsf(a.gy)>12 || fabsf(a.gz)>12) {
+      if (count || i%50 == 0)
+        Serial.printf("Outside limits: a[g] %.2f %.2f %.2f gyro[dps] %.1f %.1f %.1f\n",
+                      a.ax,a.ay,a.az,a.gx,a.gy,a.gz);
+    } else {
+      sx+=a.gx; sy+=a.gy;
+      if (++count == 200) {
+        biasX=sx/count; biasY=sy/count;
+        Serial.println("Calibration passed.");
+        return;
+      }
+      delay(10);
+      continue;
+    }
+    count=0;
+    sx=sy=0;
     delay(10);
   }
-  biasX=sx/200; biasY=sy/200;
+  haltBoard("Calibration timed out. Check readings and RESET on a flat surface.");
 }
 
 void sampleTilt() {
